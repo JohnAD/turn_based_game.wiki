@@ -82,14 +82,14 @@ For example, for the first move of a game of checkers, the player playing the bl
 @["9-13", "10-14", "11-15", "12-16"]
 ```
 
-But from 'possible_moves', the following table might be returned:
+But from `possible_moves`, the following table might be returned:
 
 ```
 {
   "9-13": "move man at 9 ahead to 13",
   "10-14": "move man at 10 ahead to 14",
   "11-15": "move man at 11 ahead to 15",
-  "12-16": "move man at 12 ahead to 16",
+  "12-16": "move man at 12 ahead to 16"
 }
 ```
 
@@ -97,32 +97,60 @@ But from 'possible_moves', the following table might be returned:
 
 `method make_move*(self: Game, move: string): string`
 
-blah blah
+From the list of possible moves (see `possible_moves`), this method applies the one chosen move to the game. This method is where most of the game rules are encoded.
+
+This method is not expected to determine if the game is over or if there is a winner. Those functions are encoded in `determine_winner` and `is_over` respectively.
 
 ### determine_winner
 
 `method determine_winner(self: Game)`
 
-blah blah
+This method is always called after the `make_move` method. Though, depending on the game rules, it is possible that it is called more often than that.
+
+This method would set the `winner_player_number` property to either:
+* `0`: there is no winner,
+* `-1`: there is no winner and there cannot be a winner (such as in a tie), or
+* **_n_** where n is the player number of the winner.
+
+Please note that, by default, the `is_over` method looks at the `winner_player_number` property to determine if the game is over. If it is non-zero, it returns `true`, meaning the game is over. If your game uses differing conditions for end-of-game, then you will need to also override the `is_over` method.
 
 ## Methods That Are Good to Override
 
-### method status*(self: Game): string
+### status
+
+`method status*(self: Game): string`
+
+The method returns the current state of the game. By default, it simply states whether the game is over or not.
+
+Overriding this method will allow you to place better/more information into the status string. For example, if programming a game of checkers, you could return a text-rendition of the state of the checkerboard and show the current score.
 
 ## Other Methods
 
+For _most_ games, you will not need to override the following methods. However, if your game has a unique set of rules that create a need for such, they are made available for override.
 
-### method current_player*(self: Game) : Player
+### current_player
 
-### method winning_player*(self: Game) : Player
+`method current_player*(self: Game) : Player`
 
-### method next_player_number*(self: Game): int
+### winning_player
 
-### method finish_turn*(self: Game)
+`method winning_player*(self: Game) : Player`
 
-### method is_over*(self: Game): bool
+### next_player_number
 
-### method default_setup*(self: Game, players: seq[Player])
+`method next_player_number*(self: Game): int`
+
+### finish_turn
+
+`method finish_turn*(self: Game)`
+
+### is_over
+
+`method is_over*(self: Game): bool`
+
+### default_setup
+
+`method default_setup*(self: Game, players: seq[Player])`
 
 ```
   self.players = players
@@ -131,10 +159,14 @@ blah blah
   self.winner_player_number = 0
 ```
 
-### method play*(self: Game) : seq[string]
+### play
+
+`method play*(self: Game) : seq[string]`
 
 ## Methods Required By AIs
 
-### method scoring*(self: Game): int
+### scoring
+
+`method scoring*(self: Game): int`
 
 
