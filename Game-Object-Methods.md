@@ -49,28 +49,53 @@ To get the expect default behavior for the inherited properties of `Game`, call 
 method setup*(self: Checkers, players: seq[Player]) =
   self.default_setup(players)
   self.board = [
-    [x, R, x, R, x, R, x, R],
-    [R, x, R, x, R, x, R, x],
-    [x, R, x, R, x, R, x, R],
-    [e, x, e, x, e, x, e, x],
-    [x, e, x, e, x, e, x, e],
-    [B, x, B, x, B, x, B, x],
-    [x, B, x, B, x, B, x, B],
-    [B, x, B, x, B, x, B, x]
+    -1           # position 0 is ignored
+    B, B, B, B,
+    B, B, B, B,
+    B, B, B, B,
+    e, e, e, e,
+    e, e, e, e,
+    R, R, R, R,
+    R, R, R, R,
+    R, R, R, R
   ]
+```
+
+### possible_moves[_seq]
+
+```
+method possible_moves_seq*(self: Game): seq[string]
+```
+_or_
+```
+method possible_moves*(self: Game): OrderedTable[string, string]
+```
+
+One of these two methods must be re-defined. If they are both defined, the `possible_moves` method is ignored;
+preferring the faster simple sequence returned by `possible_moves_seq`.
+
+Both method have the same purpose, to list the possible moves available to the player at the current turn of the game. Each move must be encoded as a unique string. `possible_moves_seq` returns that list of string as a simple sequence of strings. `possible_moves` returns a table, where the key to each entry of the table is a move string, and the value for each entry is a human readable description of that move.
+
+For example, for the first move of a game of checkers, the player playing the black pieces might receive the following list of moves from `possible_moves_seq`:
+
+```
+@["9-13", "10-14", "11-15", "12-16"]
+```
+
+But from 'possible_moves', the following table might be returned:
+
+```
+{
+  "9-13": "move man at 9 ahead to 13",
+  "10-14": "move man at 10 ahead to 14",
+  "11-15": "move man at 11 ahead to 15",
+  "12-16": "move man at 12 ahead to 16",
+}
 ```
 
 ### make_move
 
 `method make_move*(self: Game, move: string): string`
-
-blah blah
-
-### possible_moves[_seq]
-
-`method possible_moves_seq*(self: Game): seq[string]`
-_or_
-`method possible_moves*(self: Game): OrderedTable[string, string]`
 
 blah blah
 
