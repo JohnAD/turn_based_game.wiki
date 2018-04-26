@@ -1,18 +1,23 @@
 The Game object is associated (in this module) with a variety of pre-defined methods.
 
-## First, the variables that you are inheriting from the `Game` Object:
+But before we being with those methods, let's examine the variables that come with the `Game` object.
 
-* **players**: `seq[Player]`
+## Variables inherited from `Game`:
+
+* **players**
+  * `players*: seq[Player]`
   * this sequence contains the player objects that are actually playing the game. The default `Player` class
     simply asks the end-user to choose what move to make via the local shell/terminal. But other players can be
     created; such as AI players and framework-specific players.
 
     This sequence also determines position. So, the player at index 0 is player 1, the player at index 1 is
     player 2, etc.
-* **current_player_number**: `int`
+* **current_player_number**
+  * `current_player_number*: int`
   * This is the player currently playing a turn in the game. It defaults to 1 (`players[0]`), but that can be
     overridden with the `setup` method. See `setup` below.
-* **winner_player_number**: `int`
+* **winner_player_number**
+  * `winner_player_number*: int`
   * This is the player number of the winner of the current game.
 
     If the value is 0 (const `NO_WINNER_YET`), it means that there is not currently a winner.
