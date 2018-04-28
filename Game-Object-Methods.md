@@ -61,28 +61,27 @@ method setup*(self: Checkers, players: seq[Player]) =
   ]
 ```
 
-### possible_moves[_seq]
+### set_possible_moves
 
 ```
-method possible_moves_seq*(self: Game): seq[string]
+method set_possible_moves*(self: Game, moves: var seq[string])
 ```
 _or_
 ```
-method possible_moves*(self: Game): OrderedTable[string, string]
+method set_possible_moves*(self: Game, moves: var OrderedTable[string, string])
 ```
 
-One of these two methods must be re-defined. If they are both defined, the `possible_moves` method is ignored;
-preferring the faster simple sequence returned by `possible_moves_seq`.
+One of these two methods must be re-defined. If you overload the seq version and it returns a non-empty sequence, the OrderedTable version is ignored; preferring the faster simple sequence.
 
-Both method have the same purpose, to list the possible moves available to the player at the current turn of the game. Each move must be encoded as a unique string. `possible_moves_seq` returns that list of string as a simple sequence of strings. `possible_moves` returns a table, where the key to each entry of the table is a move string, and the value for each entry is a human readable description of that move.
+Both methods have the same purpose, to list the possible moves available to the player at the current turn of the game. Each move must be encoded as a unique string. `var seq[string]` is a list of strings as a simple sequence. `var OrderedTable[string, string]` sets a table, where the key to each entry of the table is a move string, and the value for each entry is a human readable description of that move.
 
-For example, for the first move of a game of checkers, the player playing the black pieces might receive the following list of moves from `possible_moves_seq`:
+For example, for the first move of a game of checkers, the player playing the black pieces might receive the following list of moves from the seq version:
 
 ```
 @["9-13", "10-14", "11-15", "12-16"]
 ```
 
-But from `possible_moves`, the following table might be returned:
+Or you can have `set_possible_moves`, set the following table:
 
 ```
 {
@@ -93,11 +92,13 @@ But from `possible_moves`, the following table might be returned:
 }
 ```
 
+This procedure, regardless of version, _must_ return at least one possible move. To not have a move implies that the game is over. It is certainly valid to have a move string labelled "do_nothing" or "skip_turn", etc. to flag that the player can't do anything other than skip their turn. This happens, for example, in the game of _reversi_, when one of the players has no valid place to put a chip.
+
 ### make_move
 
 `method make_move*(self: Game, move: string): string`
 
-From the list of possible moves (see `possible_moves`), this method applies the one chosen move to the game. This method is where most of the game rules are encoded.
+From the list of possible move strings (see `set_possible_moves`), this method applies the one chosen move string to the game. This method is where most of the game rules are encoded.
 
 This method is not expected to determine if the game is over or if there is a winner. Those functions are encoded in `determine_winner` and `is_over` respectively.
 
