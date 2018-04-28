@@ -94,6 +94,8 @@ Or you can have `set_possible_moves`, set the following table:
 
 This procedure, regardless of version, _must_ return at least one possible move. To not have a move implies that the game is over. It is certainly valid to have a move string labelled "do_nothing" or "skip_turn", etc. to flag that the player can't do anything other than skip their turn. This happens, for example, in the game of _reversi_, when one of the players has no valid place to put a chip.
 
+_Note:_ if the game is using the generic shell-based `Player` objects, then any move with a string of "quit" will be ignored as the user typing "quit" will cause the game to end instead.
+
 ### make_move
 
 `method make_move*(self: Game, move: string): string`
