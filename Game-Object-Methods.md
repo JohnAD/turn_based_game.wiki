@@ -129,29 +129,46 @@ Overriding this method will allow you to place better/more information into the 
 
 For _most_ games, you will not need to override the following methods. However, if your game has a unique set of rules that create a need for such, they are made available for override.
 
-### current_player
-
-`method current_player*(self: Game) : Player`
-
-### winning_player
-
-`method winning_player*(self: Game) : Player`
-
 ### next_player_number
 
 `method next_player_number*(self: Game): int`
+
+This procedure returns the player number that is to play next.
+
+By default, this procedure returns the numbers in a round-robin sequence. So, if player_number 1 is the current player, then this returns 2. If the player number is 2 and there are more players, this returns 3, otherwise, it rotates back to 1. And so on.
+
+Override this method if you need a different or more complex turn sequence.
 
 ### finish_turn
 
 `method finish_turn*(self: Game)`
 
+This procedure is called after `make_move` is called to finish up the current turn and start the next turn.
+
+Be default, finish turn's code is simply:
+
+```nim
+method finish_turn*(self: Game) =
+  self.current_player_number = self.next_player_number()
+```
+
+Override this method if you need more done when finishing a turn. Be sure to set `self.current_player_number` to the correct next player.
+
 ### is_over
 
 `method is_over*(self: Game): bool`
 
+This procedure returns a boolean indicating whether the game is over.
+
+The default is to simply see if a winner (or stalemate) has been declared yet (`self.winner_player_number`). It returns `true` if it has, otherwise `false`. See `determine_winner`.
+
+If the game has other conditions for ending that are not determined by knowing the state of `self.winner_player_number`, then override this method with what will make that determination.
+
 ### default_setup
 
 `method default_setup*(self: Game, players: seq[Player])`
+
+This procedure is a convenience for a plain default setup of the Game variables. It sets:
 
 ```
   self.players = players
@@ -159,6 +176,8 @@ For _most_ games, you will not need to override the following methods. However, 
   self.current_player_number = 1
   self.winner_player_number = 0
 ```
+
+I don't recommend overriding this method. I recommend you simply create your `setup` method and ignore this if it is not what you want.
 
 ### play
 
