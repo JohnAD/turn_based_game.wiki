@@ -92,9 +92,11 @@ Or you can have `set_possible_moves`, set the following table:
 }
 ```
 
-This procedure, regardless of version, _must_ return at least one possible move. To not have a move implies that the game is over. It is certainly valid to have a move string labelled "do_nothing" or "skip_turn", etc. to flag that the player can't do anything other than skip their turn. This happens, for example, in the game of _reversi_, when one of the players has no valid place to put a chip.
+This procedure, regardless of version, _should_ return at least one possible move. To not have a move implies that the game is over. It is certainly valid to have a move string labelled "do_nothing" or "skip_turn", etc. to flag that the player can't do anything other than skip their turn. This happens, for example, in the game of _reversi_, when one of the players has no valid place to put a chip.
 
 _Note:_ if the game is using the generic shell-based `Player` objects, then any move with a string of "quit" will be ignored as the user typing "quit" will cause the game to end instead.
+
+_Note:_ when using with most AI algorithms, the `var seq[string]` version must be functioning as the other version is ignored when it is considering future moves.
 
 ### make_move
 
@@ -185,10 +187,36 @@ I don't recommend overriding this method. I recommend you simply create your `se
 
 `method play*(self: Game) : seq[string]`
 
-## Methods Required By AIs
+## Methods Required By AIs (and possibly other libraries)
 
 ### scoring
 
-`method scoring*(self: Game): int`
+`method scoring*(self: Game): float`
 
+The returned floating point number represents the current "score" of the game from the point of view of the current player. More positive numbers are always considered better than less positive numbers. The number need not reflect the "real" score; it is just a value that allows different game states to be judged against each other. For example, in a checkers game, there is no "score" in the true sense. One can only win or lose. So, one might numerically weigh such items as:
 
+* How many of my pieces are left?
+* How many of my opponents pieces are left?
+* How well defended are my pieces?
+* How many moves are possible for my pieces?
+* etc.
+
+Such a score might return a value between -1000.0 to 1000.0. But, if the game is over, then the score should be a more extreme number such as +9000.0 for a win or -9000.0 for a loss.
+
+### get_state
+
+`method get_state*(self: Game): string`
+
+The current state of the game is "encoded" into a single string. The actual format of the encoding does not matter as long as the corresponding `restore_state` can use it to restore a game.
+
+The encoding does need to include who the current player is.
+
+For example, for a game of checkers, all 64 game board spaces could be represented as a string of 64 characters, where each character is a symbol of the content of that space. Plus a 65th character containing "B" or "R" to store who's turn it is (Black or Red).
+
+This get_state/restore_state is used heavily by AIs such as Negamax. It could also be a convenient way to "save games".
+
+### restore_state
+
+`method restore_state*(self: Game, state: string): void`
+
+This method corresponds to the `get_state` method. It should take the `state` string and decode it in such as ways as to restore the game. This includes setting the current player.
