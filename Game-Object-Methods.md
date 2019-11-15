@@ -110,7 +110,11 @@ This method is not expected to determine if the game is over or if there is a wi
 
 `method determine_winner(self: Game)`
 
-This method is always called after the `make_move` method. Though, depending on the game rules, it is possible that it is called more often than that.
+This method is always called AFTER the `make_move` method, but BEFORE the next player is chosen. So, if
+you are going to write the method in a way that calls the 'scoring' method, the 'scoring' value might
+be the opposite of what is expected. Think this through carefully.
+
+Depending on the game rules, it is possible that it could be called more often than that.
 
 This method would set the `winner_player_number` property to either:
 * `0`: there is no winner,
